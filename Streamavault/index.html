@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamVault — Watch Anywhere</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E50914;
+    --red-dark: #b2070f;
+    --gold: #f5c518;
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --text: #ffffff;
+    --text-muted: #aaaaaa;
+    --text-dim: #666666;
+    --card-w: 200px;
+    --card-h: 300px;
+    --nav-h: 68px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
+    transition: background 0.3s;
+  }
+  nav.scrolled { background: rgba(10,10,10,0.98); backdrop-filter: blur(12px); }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 3px;
+    color: var(--red);
+    text-shadow: 0 0 30px rgba(229,9,20,0.4);
+    cursor: pointer;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    padding: 6px 12px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: rgba(255,255,255,0.5); }
+  .search-box input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    width: 140px;
+  }
+  .search-box input::placeholder { color: var(--text-dim); }
+
+  .btn-nav {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-nav:hover { background: var(--red-dark); }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, rgba(0,0,0,0) 100%),
+      linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.4) 30%, transparent 60%);
+    z-index: 1;
+  }
+
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    background:
+      url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1600&q=80') center/cover no-repeat;
+    transform: scale(1.05);
+    animation: heroZoom 20s ease-in-out infinite alternate;
+  }
+  @keyframes heroZoom {
+    from { transform: scale(1.05); }
+    to   { transform: scale(1.12); }
+  }
+
+  .hero-badge {
+    position: absolute;
+    top: 100px; left: 48px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(229,9,20,0.15);
+    border: 1px solid rgba(229,9,20,0.4);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--red);
+    text-transform: uppercase;
+    animation: fadeSlide 0.8s ease forwards;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 48px;
+    max-width: 580px;
+    animation: fadeSlide 1s 0.2s ease both;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-genre {
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+  }
+  .hero-rating {
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .hero-year, .hero-duration {
+    color: var(--text-muted);
+  }
+  .hero-pg {
+    border: 1px solid var(--text-dim);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .btn-play {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 4px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-play:hover { background: rgba(255,255,255,0.85); transform: scale(1.02); }
+
+  .btn-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(109,109,110,0.7);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 12px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-info:hover { background: rgba(109,109,110,0.5); }
+
+  .play-icon {
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 7px 0 7px 14px;
+    border-color: transparent transparent transparent #000;
+  }
+
+  .info-icon {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    padding: 40px 48px;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  .section-explore {
+    font-size: 0.78rem;
+    color: #54b3d6;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .section-header:hover .section-explore {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .section-explore::after { content: ' ›'; }
+
+  /* ── CAROUSEL ── */
+  .carousel-wrapper {
+    position: relative;
+  }
+
+  .carousel {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 8px 0 16px;
+  }
+  .carousel::-webkit-scrollbar { display: none; }
+
+  .carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px; height: 100%;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    border: none;
+    color: white;
+    font-size: 1.4rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .carousel-wrapper:hover .carousel-arrow { opacity: 1; }
+  .carousel-arrow.left { left: 0; border-radius: 0 4px 4px 0; }
+  .carousel-arrow.right { right: 0; border-radius: 4px 0 0 4px; }
+
+  /* ── CARD ── */
+  .card {
+    flex: 0 0 var(--card-w);
+    height: var(--card-h);
+    border-radius: 4px;
+    overflow: visible;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), z-index 0s 0.35s;
+    transform-origin: center center;
+  }
+  .card:first-child { transform-origin: left center; }
+  .card:last-child  { transform-origin: right center; }
+
+  .card:hover {
+    transform: scale(1.35);
+    z-index: 100;
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), z-index 0s 0s;
+  }
+
+  .card-img {
+    width: 100%;
+    height: var(--card-h);
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    background: var(--bg3);
+  }
+
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 50%);
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.3s 0.1s;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 12px;
+  }
+
+  .card:hover .card-overlay { opacity: 1; }
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .card-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.6);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.7rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .card-btn:hover { border-color: white; background: rgba(255,255,255,0.15); }
+  .card-btn.play {
+    background: #fff;
+    border-color: #fff;
+    color: #000;
+  }
+  .card-btn.play-icon-small {
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 4px 0 4px 8px;
+    border-color: transparent transparent transparent #000;
+    background: none;
+    border-radius: 0;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .match {
+    color: #46d369;
+    font-weight: 600;
+  }
+
+  /* ── FEATURED BANNER ── */
+  .featured-banner {
+    margin: 20px 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    height: 220px;
+    cursor: pointer;
+  }
+
+  .featured-banner-bg {
+    position: absolute;
+    inset: 0;
+    background: url('https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?w=1400&q=80') center/cover no-repeat;
+    transition: transform 0.5s ease;
+  }
+  .featured-banner:hover .featured-banner-bg { transform: scale(1.03); }
+
+  .featured-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, rgba(0,0,0,0.5) 100%);
+    display: flex;
+    align-items: center;
+    padding: 0 40px;
+  }
+
+  .featured-tag {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .featured-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .featured-sub {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.7);
+    max-width: 360px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  /* ── TOP 10 CARDS ── */
+  .top10-card {
+    flex: 0 0 220px;
+    height: 130px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .top10-card:hover { transform: scale(1.08); z-index: 10; }
+
+  .top10-number {
+    position: absolute;
+    left: -10px;
+    bottom: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8rem;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 3px rgba(255,255,255,0.15);
+    z-index: 2;
+  }
+
+  .top10-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  /* ── CONTINUE WATCHING ── */
+  .cw-card {
+    flex: 0 0 280px;
+    height: 160px;
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .cw-card:hover { transform: scale(1.06); z-index: 10; }
+
+  .cw-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cw-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 12px;
+  }
+
+  .cw-title { font-size: 0.85rem; font-weight: 500; margin-bottom: 6px; }
+
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 2px;
+  }
+
+  /* ── CATEGORIES ── */
+  .categories {
+    display: flex;
+    gap: 8px;
+    padding: 0 48px 16px;
+    flex-wrap: wrap;
+  }
+
+  .cat-pill {
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .cat-pill:hover { border-color: rgba(255,255,255,0.5); color: white; }
+  .cat-pill.active { background: white; color: black; border-color: white; font-weight: 500; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 60px 48px 40px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 40px;
+  }
+
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .footer-col h4 {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  .footer-col a {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    margin-bottom: 8px;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--text-muted); }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: rgba(229,9,20,0.5);
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  /* ── MODAL ── */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    background: #181818;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 760px;
+    max-height: 88vh;
+    overflow-y: auto;
+    position: relative;
+    animation: modalPop 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-hero {
+    position: relative;
+    height: 280px;
+  }
+
+  .modal-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .modal-hero-grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #181818 0%, transparent 60%);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.7);
+    border: none;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.2); }
+
+  .modal-content {
+    padding: 0 28px 28px;
+  }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .modal-meta {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    color: var(--text-muted);
+  }
+
+  .modal-desc {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 20px;
+  }
+
+  .modal-cast {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+  }
+  .modal-cast span { color: var(--text-muted); }
+
+  /* scrollbar for modal */
+  .modal::-webkit-scrollbar { width: 4px; }
+  .modal::-webkit-scrollbar-track { background: transparent; }
+  .modal::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="logo">StreamVault</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="#">TV Shows</a></li>
+    <li><a href="#">Movies</a></li>
+    <li><a href="#">New & Hot</a></li>
+    <li><a href="#">My List</a></li>
+    <li><a href="#">Browse</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-box">
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.4)" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Search titles, people…">
+    </div>
+    <button class="btn-nav">Sign In</button>
+    <div class="avatar">JS</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-img"></div>
+  <div class="hero-bg"></div>
+
+  <div class="hero-badge" style="top:100px; left:48px; position:absolute; z-index:2;">
+    Now Streaming
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-genre">Crime · Drama · Thriller</p>
+    <h1 class="hero-title">Dark<br>Meridian</h1>
+    <div class="hero-meta">
+      <span class="hero-rating">★ 9.1</span>
+      <span class="hero-year">2024</span>
+      <span class="hero-pg">TV-MA</span>
+      <span class="hero-duration">4 Seasons</span>
+    </div>
+    <p class="hero-desc">A disgraced detective returns to his hometown to solve a murder that echoes an unsolved case from fifteen years ago — only to discover the conspiracy runs deeper than anyone dared imagine.</p>
+    <div class="hero-actions">
+      <button class="btn-play">
+        <span class="play-icon"></span>
+        Play
+      </button>
+      <button class="btn-info" onclick="openModal()">
+        <div class="info-icon">i</div>
+        More Info
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTINUE WATCHING -->
+<section class="section" style="padding-top:0;">
+  <div class="section-header">
+    <h2 class="section-title">Continue Watching</h2>
+  </div>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" onclick="scrollCarousel('cw',-1)">‹</button>
+    <div class="carousel" id="cw">
+      <div class="cw-card">
+        <img class="cw-img" src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=80" alt="">
+        <div class="cw-overlay">
+          <p class="cw-title">The Last Signal</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+        </div>
+      </div>
+      <div class="cw-card">
+        <img class="cw-img" src="https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?w=600&q=80" alt="">
+        <div class="cw-overlay">
+          <p class="cw-title">Arcane Vault</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:23%"></div></div>
+        </div>
+      </div>
+      <div class="cw-card">
+        <img class="cw-img" src="https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=80" alt="">
+        <div class="cw-overlay">
+          <p class="cw-title">Ghost Protocol</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+        </div>
+      </div>
+      <div class="cw-card">
+        <img class="cw-img" src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=600&q=80" alt="">
+        <div class="cw-overlay">
+          <p class="cw-title">City of Glass</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+        </div>
+      </div>
+      <div class="cw-card">
+        <img class="cw-img" src="https://images.unsplash.com/photo-1506792006437-256b665541e2?w=600&q=80" alt="">
+        <div class="cw-overlay">
+          <p class="cw-title">Horizon Zero</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:12%"></div></div>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-arrow right" onclick="scrollCarousel('cw',1)">›</button>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<div class="categories">
+  <div class="cat-pill active">All</div>
+  <div class="cat-pill">Action</div>
+  <div class="cat-pill">Drama</div>
+  <div class="cat-pill">Comedy</div>
+  <div class="cat-pill">Thriller</div>
+  <div class="cat-pill">Sci-Fi</div>
+  <div class="cat-pill">Horror</div>
+  <div class="cat-pill">Documentary</div>
+  <div class="cat-pill">Animation</div>
+  <div class="cat-pill">Romance</div>
+</div>
+
+<!-- TRENDING NOW -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Trending Now</h2>
+    <span class="section-explore">Explore All</span>
+  </div>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" onclick="scrollCarousel('trending',-1)">‹</button>
+    <div class="carousel" id="trending">
+      <!-- Cards generated by JS -->
+    </div>
+    <button class="carousel-arrow right" onclick="scrollCarousel('trending',1)">›</button>
+  </div>
+</section>
+
+<!-- FEATURED BANNER -->
+<div class="featured-banner" onclick="openModal()">
+  <div class="featured-banner-bg"></div>
+  <div class="featured-banner-overlay">
+    <div>
+      <div class="featured-tag">Featured Collection</div>
+      <h2 class="featured-title">Neo-Noir Masters</h2>
+      <p class="featured-sub">A curated journey through the best contemporary crime and noir cinema. 24 titles, handpicked by our editors.</p>
+      <button class="btn-play" style="padding:10px 22px; font-size:0.9rem;">
+        <span class="play-icon"></span>
+        Browse Collection
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOP 10 -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Top 10 in Your Region</h2>
+  </div>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" onclick="scrollCarousel('top10',-1)">‹</button>
+    <div class="carousel" id="top10">
+      <!-- Generated by JS -->
+    </div>
+    <button class="carousel-arrow right" onclick="scrollCarousel('top10',1)">›</button>
+  </div>
+</section>
+
+<!-- NEW ARRIVALS -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">New Arrivals</h2>
+    <span class="section-explore">See What's New</span>
+  </div>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" onclick="scrollCarousel('new',-1)">‹</button>
+    <div class="carousel" id="new">
+      <!-- Generated by JS -->
+    </div>
+    <button class="carousel-arrow right" onclick="scrollCarousel('new',1)">›</button>
+  </div>
+</section>
+
+<!-- AWARD WINNERS -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Award-Winning Originals</h2>
+    <span class="section-explore">Explore</span>
+  </div>
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow left" onclick="scrollCarousel('awards',-1)">‹</button>
+    <div class="carousel" id="awards">
+    </div>
+    <button class="carousel-arrow right" onclick="scrollCarousel('awards',1)">›</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Investor Relations</a>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <a href="#">Help Center</a>
+      <a href="#">Account</a>
+      <a href="#">Media Center</a>
+      <a href="#">Redeem Gift Cards</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Preferences</a>
+      <a href="#">Corporate Info</a>
+    </div>
+    <div class="footer-col">
+      <h4>Social</h4>
+      <a href="#">Twitter / X</a>
+      <a href="#">Instagram</a>
+      <a href="#">YouTube</a>
+      <a href="#">Facebook</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-logo">StreamVault</div>
+    <p class="footer-copy">© 2024 StreamVault. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-hero">
+      <img class="modal-hero-img" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=760&q=80" alt="Dark Meridian">
+      <div class="modal-hero-grad"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-content">
+      <h2 class="modal-title">Dark Meridian</h2>
+      <div class="modal-meta">
+        <span style="color:#46d369; font-weight:600;">97% Match</span>
+        <span>2024</span>
+        <span style="border:1px solid #666; padding:1px 6px; border-radius:2px; font-size:0.75rem;">TV-MA</span>
+        <span>4 Seasons</span>
+        <span>HD</span>
+      </div>
+      <div class="hero-actions" style="margin-bottom:20px;">
+        <button class="btn-play">
+          <span class="play-icon"></span>
+          Play S1:E1
+        </button>
+        <button class="btn-info" style="padding:10px 18px;">
+          + My List
+        </button>
+        <div class="card-btn" style="width:36px; height:36px; font-size:1rem;" title="Thumbs up">👍</div>
+      </div>
+      <p class="modal-desc">A disgraced detective returns to his hometown to solve a murder that echoes an unsolved case from fifteen years ago — only to discover the conspiracy runs deeper than anyone dared imagine. With every clue, he's drawn closer to a truth that could destroy everything he loves.</p>
+      <p class="modal-cast"><span>Cast:</span> Marcus Holloway, Eva Chen, Ray Sanchez, Vera Blaine, Tom Ridley</p>
+      <p class="modal-cast" style="margin-top:6px;"><span>Genres:</span> Crime, Drama, Mystery, Psychological Thriller</p>
+      <p class="modal-cast" style="margin-top:6px;"><span>This show is:</span> Dark, Suspenseful, Atmospheric</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMAGES = [
+  'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80',
+  'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&q=80',
+  'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=400&q=80',
+  'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&q=80',
+  'https://images.unsplash.com/photo-1506792006437-256b665541e2?w=400&q=80',
+  'https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?w=400&q=80',
+  'https://images.unsplash.com/photo-1596727147705-61a532a659bd?w=400&q=80',
+  'https://images.unsplash.com/photo-1585647347483-22b66260dfff?w=400&q=80',
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&q=80',
+  'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400&q=80',
+  'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&q=80',
+  'https://images.unsplash.com/photo-1494578379344-d6c710782a3d?w=400&q=80',
+];
+
+const TITLES = [
+  'Dark Meridian','The Last Signal','Arcane Vault','Ghost Protocol',
+  'City of Glass','Horizon Zero','Pulse','Shadow Lines',
+  'Iron Dawn','The Descent','Neon Grid','Fractured'
+];
+
+const MATCHES = [97,95,92,91,89,88,87,85,83,82,80,78];
+
+function makeCard(i, click=true) {
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <img class="card-img" src="${IMAGES[i % IMAGES.length]}" alt="${TITLES[i % TITLES.length]}" loading="lazy">
+    <div class="card-overlay">
+      <div class="card-actions">
+        <div class="card-btn play" title="Play" style="position:relative; display:flex; align-items:center; justify-content:center;">
+          <span style="width:0;height:0;border-style:solid;border-width:5px 0 5px 9px;border-color:transparent transparent transparent #000;display:inline-block;margin-left:2px;"></span>
+        </div>
+        <div class="card-btn" title="Add to List">+</div>
+        <div class="card-btn" title="Thumbs up" style="font-size:0.75rem;">👍</div>
+        <div class="card-btn" style="margin-left:auto;" title="More info">⌄</div>
+      </div>
+      <p class="card-title">${TITLES[i % TITLES.length]}</p>
+      <div class="card-meta">
+        <span class="match">${MATCHES[i % MATCHES.length]}% Match</span>
+        <span>${2021 + (i % 4)}</span>
+        <span>${['4 Seasons','2h 14m','3 Seasons','1h 58m'][i % 4]}</span>
+      </div>
+    </div>
+  `;
+  if (click) div.addEventListener('click', openModal);
+  return div;
+}
+
+function makeTop10Card(rank, imgIdx) {
+  const div = document.createElement('div');
+  div.className = 'top10-card';
+  div.innerHTML = `
+    <img class="top10-img" src="${IMAGES[imgIdx % IMAGES.length]}" alt="${TITLES[imgIdx % TITLES.length]}" loading="lazy">
+    <span class="top10-number">${rank}</span>
+  `;
+  div.addEventListener('click', openModal);
+  return div;
+}
+
+function buildCarousel(id, count, builder) {
+  const el = document.getElementById(id);
+  for (let i = 0; i < count; i++) {
+    el.appendChild(builder(i));
+  }
+}
+
+buildCarousel('trending', 12, i => makeCard(i));
+buildCarousel('new', 12, i => makeCard((i + 4) % IMAGES.length));
+buildCarousel('awards', 12, i => makeCard((i + 7) % IMAGES.length));
+
+const top10 = document.getElementById('top10');
+for (let i = 1; i <= 10; i++) {
+  top10.appendChild(makeTop10Card(i, i + 1));
+}
+
+function scrollCarousel(id, dir) {
+  const el = document.getElementById(id);
+  el.scrollBy({ left: dir * 600, behavior: 'smooth' });
+}
+
+// Sticky nav
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Category pills
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', function() {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Modal
+function openModal() {
+  document.getElementById('modalBg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalBg(e) {
+  if (e.target === document.getElementById('modalBg')) closeModal();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
